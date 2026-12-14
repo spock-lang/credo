@@ -182,7 +182,7 @@ defmodule Credo.Execution.ExecutionTiming do
   # Deprecated
   @doc false
   def handle_cast({:append, tags, started_at, time}, current_state) do
-    new_current_state = [{nil, tags, started_at, time} | current_state]
+    new_current_state = [{tags, started_at, time} | current_state]
 
     {:noreply, new_current_state}
   end
