@@ -145,11 +145,11 @@ defmodule Credo.Execution.ExecutionTiming do
   def ended_at(exec) do
     exec
     |> all()
-    |> List.first()
-    |> case do
+    |> Enum.map(fn
       {_, started_at, duration} -> started_at + duration
       {_, _, _, _, started_at, duration} -> started_at + duration
-    end
+    end)
+    |> Enum.max()
   end
 
   defp format_time(time) do
