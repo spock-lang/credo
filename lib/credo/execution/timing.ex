@@ -45,22 +45,24 @@ defmodule Credo.Execution.Timing do
         events: []
       })
 
-    {duration, result} = :timer.tc(fun)
+    try do
+      {duration, result} = :timer.tc(fun)
 
-    span_ctx = get_span_ctx()
+      span_ctx = get_span_ctx()
 
-    Credo.Execution.ExecutionTiming.append(
-      exec,
-      span_ctx,
-      name,
-      tags,
-      started_at,
-      duration
-    )
+      Credo.Execution.ExecutionTiming.append(
+        exec,
+        span_ctx,
+        name,
+        tags,
+        started_at,
+        duration
+      )
 
-    set_span_ctx(exec, parent_span_ctx)
-
-    result
+      result
+    after
+      set_span_ctx(exec, parent_span_ctx)
+    end
   end
 
   @doc false
@@ -85,7 +87,7 @@ defmodule Credo.Execution.Timing do
   end
 
   def get_span_ctx do
-    Process.get(:credo_span_ctx, %{span_id: nil, parent_span_id: nil})
+    Process.get(:credo_span_ctx, %{span_id: nil, parent_span_id: nil, events: []})
   end
 
   def set_span_ctx(exec, span_ctx) do
